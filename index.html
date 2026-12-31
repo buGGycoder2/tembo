@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1019">
+  <meta name="description" content="Tembo 个人 AI 工作台。让模型直接看 PDF 扫描页，跨引擎查资料，操作浏览器和桌面，写脚本做成可复用的工具，还能用 ImageGen 画图、修照片。">
+  <title>Tembo · 关上这一页，还有下文。</title>
+  <link rel="icon" href="./tembo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css?v=13">
+  <script src="./site.js?v=13" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="1.5" y="3" width="21" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h5"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+    <symbol id="pack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="mail-art" viewBox="0 0 64 48">
+      <rect x="5" y="3" width="54" height="38" rx="3" fill="currentColor" transform="rotate(-5 32 22)"/>
+      <rect x="2" y="8" width="60" height="38" rx="3" fill="#f8edd3"/>
+      <path d="M7 12h50M7 42h50" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 6"/>
+      <path d="M4 10l25 19q3 2 6 0l25-19M4 44l19-17m37 17L41 27" stroke="#b8996a" stroke-width="1.5"/>
+      <circle cx="32" cy="29" r="5" fill="currentColor"/>
+      <path d="M29 29h6" stroke="#fff3d8" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="pear-blossom" viewBox="0 0 24 24" stroke="none">
+      <path fill="#fff9e8" d="M12 11C-1-3 25-3 12 11 22-6 30 16 13 12 32 16 10 32 12 13 13 32-7 16 11 12-7 16 2-6 12 11Z"/>
+      <circle cx="12" cy="12" r="3.3" fill="#eaba60"/>
+      <circle cx="12" cy="12" r="1.2" fill="#915438"/>
+    </symbol>
+    <symbol id="ticket-art" viewBox="0 0 64 48">
+      <path d="M3 6h58v13a5 5 0 0 0 0 10v13H3V29a5 5 0 0 0 0-10Z" fill="#addcff"/>
+      <path d="M45 8v32" stroke="#225075" stroke-dasharray="2 4"/>
+      <path d="M50 15v18m4-18v18m3-18v18" stroke="#225075" stroke-width="2"/>
+      <g stroke="#225075" stroke-width="2.5">
+        <rect x="15" y="13" width="20" height="18" rx="4"/><path d="M15 22h20m-15 4h1m8 0h1m-10 5-4 5m14-5 4 5"/>
+      </g>
+    </symbol>
+    <symbol id="notes-art" viewBox="0 0 64 48">
+      <rect x="7" y="5" width="51" height="41" rx="3" fill="#f8edd3"/>
+      <path d="M7 14h51" stroke="#d7795c" stroke-width="3"/>
+      <path d="M16 3v6m11-6v6m11-6v6m11-6v6" stroke="#8da5bc" stroke-width="4"/>
+      <path d="M16 23h32m-32 7h25m-25 7h29" stroke="#6b7c83" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="photo-art" viewBox="0 0 64 48">
+      <path d="M5 8 55 1l5 36-50 7Z" fill="#a9bfca"/>
+      <rect x="2" y="8" width="56" height="38" rx="2" fill="#fff4dd"/>
+      <path d="M6 12h48v26H6z" fill="#92c9de"/>
+      <use href="#couple-art" x="10" y="17" width="40" height="21"/>
+    </symbol>
+    <symbol id="couple-art" viewBox="0 0 40 21">
+      <circle cx="12" cy="5" r="5" fill="#243c60"/>
+      <path d="M2 21a10 10 0 0 1 20 0Z" fill="#32659e"/>
+      <path d="M23 8a5 5 0 1 1 10 0l2 5H21Z" fill="#472e30"/>
+      <path d="M19 21a9 9 0 0 1 18 0Z" fill="#ab462d"/>
+    </symbol>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#8db5d1"/><stop offset=".54" stop-color="#ffe0b0"/><stop offset="1" stop-color="#e79771"/>
+    </linearGradient>
+    <symbol id="platform-art" viewBox="0 0 288 160" stroke="none">
+      <path fill="url(#dawn)" d="M0 0h288v160H0z"/>
+      <circle cx="220" cy="69" r="21" fill="#fff2c9"/>
+      <path fill="#fff0cc" opacity=".72" d="M0 58h93L43 54zm173 5h115v-4z"/>
+      <path fill="#8b8890" d="M0 98v-9h18v-6h46v4h13v-7h29v8h65v-6h19v9h39v-7h15v-8h25v8h19v35H0z"/>
+      <path fill="#e9dbbc" d="M0 73h70l145 42H0z"/>
+      <path fill="#46637a" d="M0 80h18v17H0zm23 1h24v16H23zm29 2 18 2v12H52zm23 4 12 2v8H75zm16 4 9 2v4h-9z"/>
+      <path fill="#a74839" d="m0 101 167 6L0 111z"/>
+      <path fill="#a4908a" d="M0 114h288v46H0z"/>
+      <path fill="#f9d89d" d="m0 140 130-26h12L0 149zm288-17-112-9h15l97 5z"/>
+      <path fill="#294356" d="M0 0h288v12h-16v148h-8V36l-38-24H62L24 36v124h-8V12H0zm24 12v18l29-18zm240 0h-29l29 18z"/>
+      <path stroke="#294356" stroke-width="4" d="M144 10v14M46 11v16"/>
+      <rect x="33" y="23" width="26" height="26" rx="3" fill="#21466a"/>
+      <path d="M41 33a5 5 0 0 1 10 0c0 4-9 6-10 10h10" fill="none" stroke="#fff3cb" stroke-width="2.5"/>
+      <circle cx="144" cy="38" r="21" fill="#fff7dc" stroke="#253d4d" stroke-width="4"/>
+      <path stroke="#364a5e" stroke-width="2.4" d="M144 23v25m-16-10h2m28 0h2"/>
+      <circle cx="144" cy="38" r="2.8" fill="#22395d"/>
+      <g transform="translate(144)">
+        <g style="transform:translateX(calc(-1 * var(--distance, 60px)))">
+          <path fill="#345b89" d="M-33 160l5-38q1-13 27-17 26 2 30 17l5 38Z"/>
+          <path fill="#e6b08b" d="M-8 95H8v17l-8 6-8-6z"/>
+          <path fill="#fff2d6" d="m-9 106 9 10 9-10 4 5-13 18-13-18Z"/>
+          <path fill="#244773" d="m-12 107 12 22 12-22-1 31-11 14-12-14z"/>
+          <rect x="-14" y="71" width="28" height="31" rx="13" fill="#f4c69d"/>
+          <path fill="var(--hair, #263649)" d="M-15 87q-5-20 12-21 21-3 18 21l-8-11q-8 7-19 6l-2 8z"/>
+          <path d="M-4 87v1m12-1v1m-9 7q3 2 7-1" fill="none" stroke="#513639" stroke-width="1.6"/>
+        </g>
+        <g style="transform-origin:0 150px;transform:translateX(var(--distance, 60px)) rotate(var(--lean, 0deg))">
+          <path fill="var(--hair, #442f38)" d="M-19 118q3-9 2-18-1-20 16-20 17-1 18 18 1 14 6 20z"/>
+          <path fill="#bc5037" d="M-30 166l4-33q1-15 26-16 23 0 26 16l4 33Z"/>
+          <path fill="#f7c8a1" d="M-12 96q0 17 11 17t13-14L0 89Z"/>
+          <path stroke="#603636" stroke-width="1.6" fill="none" d="M-7 100v1m10-1v1m-8 6q3 2 6 0"/>
+          <path fill="#ffc480" d="M-11 114q10 3 21 0l3 6-11 5 6 30-9 2-2-32-10-5z"/>
+        </g>
+      </g>
+    </symbol>
+    <symbol id="book-art" viewBox="0 0 108 86">
+      <path d="M2 12q26-5 52 4 26-9 52-4v68q-31-4-48 4h-8Q32 76 2 80Z" fill="#327ad2"/>
+      <path d="M7 8q27-5 47 5 20-10 47-5v66q-27-5-47 5-20-10-47-5Z" fill="#d8bc88"/>
+      <path d="M9 5q24-6 45 5v65q-21-10-45-5Z" fill="#faeac7"/>
+      <path d="M99 5Q75-1 54 10v65q21-10 45-5Z" fill="#fff5de"/>
+      <path d="M54 11v62" stroke="#c1a777" stroke-width="2"/>
+      <path d="M81 4h9v24l-4.5-5-4.5 5Z" fill="#bd4939"/>
+      <path d="M16 22q12-2 29 3m-29 7q14-2 29 3m-29 7q12-2 29 3m-29 7q8-1 18 1M64 37q12-4 26-3M64 47q12-4 26-3M64 57q8-3 16-3" stroke="#675a4f" stroke-width="3"/>
+    </symbol>
+    <symbol id="map-art" viewBox="0 0 108 86">
+      <path d="m3 16 34-11 34 11 34-11v65L71 81 37 70 3 81Z" fill="#d3ebbf"/>
+      <path d="m37 5 34 11v65L37 70Z" fill="#afd4c9"/>
+      <path d="m3 39 34-11 34 11 34-11M24 10v64m65-58v59" stroke="#fff5df" stroke-width="6"/>
+      <path d="M18 62 45 47l18 9 24-21" stroke="#2759a2" stroke-width="4" stroke-dasharray="4 6"/>
+      <circle cx="18" cy="62" r="6" fill="#2759a2"/>
+      <path d="M87 38Q75 25 75 18a12 12 0 1 1 24 0q0 7-12 20" fill="#b54333"/><circle cx="87" cy="18" r="5" fill="#fff5df"/>
+    </symbol>
+    <symbol id="album-art" viewBox="0 0 108 86">
+      <rect x="10" y="3" width="92" height="80" rx="6" fill="#889ad5"/>
+      <path d="M23 4v78" stroke="#3d4c83" stroke-width="3"/>
+      <path d="M6 20h12M6 43h12M6 66h12" stroke="#ceddf4" stroke-width="5"/>
+      <path d="M32 14h60v46H32z" fill="#fff5de"/><path d="M36 18h52v34H36z" fill="#aed9ef"/>
+      <use href="#couple-art" x="38" y="27" width="48" height="25"/>
+      <path d="M47 70h31" stroke="#273457" stroke-width="4"/>
+    </symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9m12-7c0 6-12 2-12 7"/></symbol>
+    <symbol id="inspect" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M7 10l2 2 4-4"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+
+  <header>
+    <a href="./" class="brand" aria-label="Tembo">tembo<span>.</span></a>
+    <span class="tagline"><span lang="zh">个人 AI 工作台</span><span lang="en">AI workbench</span></span>
+    <nav>
+      <a href="https://github.com/buGGycoder2/tembo">GitHub<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button id="language"><span lang="zh">English</span><span lang="en">中文</span></button>
+      <button id="theme">
+        <svg class="sun" aria-hidden="true"><use href="#sun"/></svg>
+        <svg class="moon" aria-hidden="true"><use href="#moon"/></svg>
+        <span class="sr"><span lang="zh">切换明暗主题</span><span lang="en">Switch color theme</span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1 lang="zh">关上这一页，<br><em>还有下文。</em></h1>
+      <h1 lang="en">Close the tab.<br><em>The work goes on.</em></h1>
+      <p class="lead" lang="zh">
+        <span data-story="letters">搜 PDF，找得到那句话，找不到那道划痕。<br>Tembo 能把扫描页直接交给模型看。</span>
+        <span data-story="station" hidden>查班次，Web IQ、模型搜索和直连引擎接力。<br>要找当年的时刻表，还能翻网页存档。</span>
+        <span data-story="album" hidden>让 Playwright 从网页取回老照片。<br>缺一个对齐大钟的工具？Tembo 能自己写。</span>
+      </p>
+      <p class="lead" lang="en">
+        <span data-story="letters">Search a PDF for a sentence. To see the line through it, Tembo shows the model the scan itself.</span>
+        <span data-story="station" hidden>Three search tiers for today’s train times. For the timetable that year, Tembo can search web archives.</span>
+        <span data-story="album" hidden>Playwright can fetch the photos. No tool to line up the clocks? Tembo can write one.</span>
+      </p>
+      <div class="tool-links">
+        <button data-tool="pdf" aria-haspopup="dialog"><span lang="zh">PDF 读图</span><span lang="en">PDF vision</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button data-tool="search" aria-haspopup="dialog"><span lang="zh">三层搜索</span><span lang="en">Search</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button data-tool="desktop" aria-haspopup="dialog"><span lang="zh">操作电脑</span><span lang="en">Desktop</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button data-tool="coding" aria-haspopup="dialog"><span lang="zh">写工具</span><span lang="en">Coding</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button data-tool="imagegen" aria-haspopup="dialog"><span lang="zh">生图与修图</span><span lang="en">ImageGen</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <div class="story-nav">
+        <div class="chapters" role="group" aria-label="Tembo">
+          <button data-chapter="letters" aria-pressed="true">
+            <time datetime="1998">1998</time>
+            <span class="chapter-title"><svg aria-hidden="true"><use href="#mail-art"/></svg><span lang="zh">四封情书</span><span lang="en">Letters</span></span>
+          </button>
+          <button data-chapter="station" aria-pressed="false">
+            <time datetime="2010">2010</time>
+            <span class="chapter-title"><svg aria-hidden="true"><use href="#ticket-art"/></svg><span lang="zh">去接站</span><span lang="en">Platform</span></span>
+          </button>
+          <button data-chapter="album" aria-pressed="false">
+            <time datetime="2027">2027</time>
+            <span class="chapter-title"><svg aria-hidden="true"><use href="#photo-art"/></svg><span lang="zh">照合影</span><span lang="en">Portrait</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <figure class="example" data-stage="request">
+      <figcaption class="prompt" aria-live="polite">
+        <span data-scene="request">
+          <span lang="zh">阿远寄给阿宁两封情书，阿宁回了两封。<b>她最爱的那句，<strong>他划掉了。</strong></b></span>
+          <span lang="en">Yuan sent Ning two love letters. She wrote two back.<b>He crossed out <strong>her favourite line.</strong></b></span>
+        </span>
+        <span data-scene="read" hidden>
+          <span lang="zh">第一封，阿远写给阿宁。<b>他托窗前的梨树，<strong>约她来。</strong></b></span>
+          <span lang="en">Yuan writes to Ning.<b>He lets the pear tree <strong>ask for him.</strong></b></span>
+        </span>
+        <span data-scene="reply" hidden>
+          <span lang="zh">从阿远落笔到阿宁回信，隔了七天。<b>如今，七天薄得只剩<strong>一页纸。</strong></b></span>
+          <span lang="en">Ning wrote back a week later.<b>Now a week is <strong>one page thin.</strong></b></span>
+        </span>
+        <span data-scene="choose" hidden>
+          <span lang="zh">小象排到第三页，停了下来。<b>「划掉的这句，<strong>还算数吗？</strong>」</b></span>
+          <span lang="en">Tembo pauses on page three.<b>“Does the line he crossed out <strong>still count?</strong>”</b></span>
+        </span>
+        <span data-scene="repair" hidden>
+          <span lang="zh">负责校对的助手对照原信，退回了书稿。<b>「第四封，<strong>背面还有一行。</strong>」</b></span>
+          <span lang="en">The proofreader sends it back.<b>“Look at the back of <strong>letter four.</strong>”</b></span>
+        </span>
+        <span data-scene="done" hidden>
+          <span lang="zh">读完背面，阿远拨通了阿宁的电话。<b>「我去<strong>站台接你。</strong>」</b></span>
+          <span lang="en">Yuan turned the letter over. Then he rang Ning.<b>“I’ll meet you <strong>on the platform.</strong>”</b></span>
+        </span>
+        <span data-scene="check" hidden>
+          <span lang="zh">十二年后，阿宁的短信也只有一行。<b>「十月一号，<strong>还是六点。</strong>」</b></span>
+          <span lang="en">Twelve years later, a one-line text from Ning.<b>“October 1. <strong>Six, as usual.</strong>”</b></span>
+        </span>
+        <span data-scene="meet" hidden>
+          <span lang="zh">首班公交晚八分钟。小象算了两条骑车的路。<b>老院的树上，<strong>还剩一个梨。</strong></b></span>
+          <span lang="en">The first bus is too late. Tembo finds two bike routes.<b>One pear left <strong>on the tree.</strong></b></span>
+        </span>
+        <span data-scene="ride" hidden>
+          <span lang="zh">阿宁一下车就看见了大钟底下的阿远。<b>「又是你<strong>先到。</strong>」</b></span>
+          <span lang="en">Ning stepped off the train. There was Yuan, under the clock.<b>“You beat me <strong>again.</strong>”</b></span>
+        </span>
+        <span data-scene="pear" hidden>
+          <span lang="zh">阿宁下了车。钟下的阿远举起一个梨。<b>「这回，<strong>它等到你了。</strong>」</b></span>
+          <span lang="en">As Ning stepped off, Yuan held up the last pear.<b>“This time <strong>it waited for you.</strong>”</b></span>
+        </span>
+        <span data-scene="collect" hidden>
+          <span lang="zh">十月一日，阿远和阿宁又回到二站台。<b>「咱俩还站<strong>大钟底下。</strong>」</b></span>
+          <span lang="en">October 1. Yuan and Ning are back on Platform Two.<b>“Under the clock, <strong>like before.</strong>”</b></span>
+        </span>
+        <span data-scene="timer" hidden>
+          <span lang="zh">阿宁用拇指一捻，十页就翻完了。<b>钟没动。<strong>两个人越站越近。</strong></b></span>
+          <span lang="en">Ning fans the ten pages with her thumb.<b>The clock stays put. <strong>They draw closer.</strong></b></span>
+        </span>
+        <span data-scene="finish" hidden>
+          <span lang="zh">快门响前，阿宁把头靠在阿远肩上。<b>「谁说我是来<strong>照相的？</strong>」</b></span>
+          <span lang="en">Just before the click, Ning rests her head on his shoulder.<b>“Who said I came <strong>for the photo?</strong>”</b></span>
+        </span>
+      </figcaption>
+      <div class="diagram">
+        <button class="source" data-file="yuan" data-story="letters" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#mail-art"/></svg>
+          <span class="file-name"><span lang="zh">阿远 → 阿宁</span><span lang="en">Yuan → Ning</span></span>
+          <span class="open"><span lang="zh">读两封</span><span lang="en">Read both</span></span>
+        </button>
+        <button class="source second" data-file="ning" data-story="letters" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#mail-art"/></svg>
+          <span class="file-name"><span lang="zh">阿宁 → 阿远</span><span lang="en">Ning → Yuan</span></span>
+          <span class="open"><span lang="zh">读两封</span><span lang="en">Read both</span></span>
+        </button>
+        <button class="source" data-file="ticket" data-story="station" aria-haspopup="dialog" hidden>
+          <svg aria-hidden="true"><use href="#ticket-art"/></svg>
+          <span class="file-name"><span lang="zh">阿宁的票</span><span lang="en">Ning’s ticket</span></span>
+          <span class="open"><span lang="zh">看车票</span><span lang="en">View</span></span>
+        </button>
+        <button class="source second" data-file="routes" data-story="station" aria-haspopup="dialog" hidden>
+          <svg aria-hidden="true"><use href="#notes-art"/></svg>
+          <span class="file-name"><span lang="zh">阿远的笔记</span><span lang="en">Yuan’s notes</span></span>
+          <span class="open"><span lang="zh">看路程</span><span lang="en">Read</span></span>
+        </button>
+        <button class="source" data-file="photos" data-story="album" aria-haspopup="dialog" hidden>
+          <svg aria-hidden="true"><use href="#photo-art"/></svg>
+          <span class="file-name"><span lang="zh">十张合影</span><span lang="en">Ten photos</span></span>
+          <span class="open"><span lang="zh">看合影</span><span lang="en">Browse</span></span>
+        </button>
+        <button class="source second" data-file="rule" data-story="album" aria-haspopup="dialog" hidden>
+          <svg aria-hidden="true"><use href="#notes-art"/></svg>
+          <span class="file-name"><span lang="zh">阿宁的 Pack</span><span lang="en">Ning’s Pack</span></span>
+          <span class="open"><span lang="zh">看规则</span><span lang="en">Rules</span></span>
+        </button>
+        <div class="flow incoming" aria-hidden="true">
+          <span data-story="letters"><span lang="zh">来信</span><span lang="en">Letters</span></span>
+          <span data-story="station" hidden><span lang="zh">到站</span><span lang="en">Train</span></span>
+          <span data-story="album" hidden><span lang="zh">照片</span><span lang="en">Photos</span></span>
+          <svg viewBox="0 0 60 28" preserveAspectRatio="none"><path d="M0 2h20C38 2 33 21 49 21h8"/><polyline points="50,15 57,21 50,27"/></svg>
+        </div>
+        <div class="flow incoming second" aria-hidden="true">
+          <span data-story="letters"><span lang="zh">回信</span><span lang="en">Replies</span></span>
+          <span data-story="station" hidden><span lang="zh">用时</span><span lang="en">Time</span></span>
+          <span data-story="album" hidden><span lang="zh">版式</span><span lang="en">Layout</span></span>
+          <svg viewBox="0 0 60 28" preserveAspectRatio="none"><path d="M0 2h20C38 2 33 21 49 21h8"/><polyline points="50,15 57,21 50,27"/></svg>
+        </div>
+        <button class="worker" id="proof" aria-haspopup="dialog">
+          <img src="./tembo.svg" class="elephant" alt="Tembo" width="136" height="118">
+          <span class="open"><span lang="zh">看分工</span><span lang="en">Roles</span></span>
+        </button>
+        <div class="flow outgoing">
+          <span data-scene="request read reply"><span lang="zh">合编</span><span lang="en">Edit</span></span>
+          <span data-scene="choose meet" hidden><span lang="zh">待定</span><span lang="en">Ask</span></span>
+          <span data-scene="repair" hidden><span lang="zh">退修</span><span lang="en">Revise</span></span>
+          <span data-scene="done" hidden><span lang="zh">定稿</span><span lang="en">Final</span></span>
+          <span data-scene="check" hidden><span lang="zh">比较</span><span lang="en">Plan</span></span>
+          <span data-scene="ride pear" hidden><span lang="zh">选定</span><span lang="en">Set</span></span>
+          <span data-scene="collect timer" hidden><span lang="zh">成册</span><span lang="en">Bind</span></span>
+          <span data-scene="finish" hidden><span lang="zh">添页</span><span lang="en">Add</span></span>
+          <svg viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8h56"/><polyline points="50,2 58,8 50,14"/></svg>
+        </div>
+        <button class="result" data-file="book" aria-haspopup="dialog">
+          <svg data-story="letters" aria-hidden="true"><use href="#book-art"/></svg>
+          <svg data-story="station" aria-hidden="true" hidden><use href="#map-art"/></svg>
+          <svg data-story="album" aria-hidden="true" hidden><use href="#album-art"/></svg>
+          <span class="file-name">
+            <span data-scene="request read reply choose repair"><span lang="zh">大字书稿</span><span lang="en">Draft</span></span>
+            <span data-scene="done" hidden><span lang="zh">大字本</span><span lang="en">Book</span></span>
+            <span data-scene="check meet" hidden><span lang="zh">两种走法</span><span lang="en">Options</span></span>
+            <span data-scene="ride pear" hidden><span lang="zh">接站路线</span><span lang="en">Route</span></span>
+            <span data-scene="collect timer" hidden><span lang="zh">十页相册</span><span lang="en">10 pages</span></span>
+            <span data-scene="finish" hidden><span lang="zh">新相册</span><span lang="en">11 pages</span></span>
+          </span>
+          <span class="open"><span lang="zh">预览</span><span lang="en">Open</span></span>
+        </button>
+      </div>
+      <div class="reader" aria-live="polite" aria-atomic="true">
+        <div class="progress" aria-hidden="true"></div>
+        <span class="folio" id="page-no" hidden></span>
+        <button class="print" data-scene="ride pear collect timer finish" data-file="print" aria-haspopup="dialog" hidden>
+          <svg class="platform-photo" viewBox="0 0 288 160" aria-hidden="true"><use href="#platform-art"/></svg>
+          <span class="file-name sr"><span lang="zh">站台合影</span><span lang="en">Platform portrait</span></span>
+        </button>
+        <article class="letter" id="commission">
+          <h3><span lang="zh">阿远和阿宁对小象说</span><span lang="en">Yuan and Ning to Tembo</span></h3>
+          <p lang="zh">小象，按日子把信排成一本吧。<br>字大些，我们想并排读。</p>
+          <p lang="en">Tembo, bind our letters into a book.<br>Big print. We’ll read side by side.</p>
+        </article>
+        <article class="letter" data-from="yuan" hidden>
+          <h3><span lang="zh">阿远写给阿宁</span><span lang="en">Yuan to Ning</span> <time datetime="1998-09-03">1998.09.03</time></h3>
+          <p lang="zh">窗前的梨快熟了。<br>摘梨那天，你来不来？</p>
+          <p lang="en">The pears are almost ripe.<br>Will you come and pick them with me?</p>
+        </article>
+        <article class="letter" data-from="ning" hidden>
+          <h3><span lang="zh">阿宁写给阿远</span><span lang="en">Ning to Yuan</span> <time datetime="1998-09-10">1998.09.10</time></h3>
+          <p lang="zh">月底才请得到假。<br>你替我问问，梨树肯等几天吗？</p>
+          <p lang="en">No leave till the end of September.<br>Could you ask the tree to wait?</p>
+        </article>
+        <article class="letter" data-from="yuan" hidden>
+          <h3><span lang="zh">阿远写给阿宁</span><span lang="en">Yuan to Ning</span> <time datetime="1998-09-17">1998.09.17</time></h3>
+          <p lang="zh">问迟了。昨夜一场风，梨都落了。<br><s>我去站台接你。</s></p>
+          <p lang="en">Too late. The wind took them all.<br><s>I’ll meet you on the platform.</s></p>
+        </article>
+        <article class="letter" data-from="ning" hidden>
+          <h3><span lang="zh">阿宁写给阿远</span><span lang="en">Ning to Yuan</span> <time datetime="1998-09-24">1998.09.24</time></h3>
+          <p lang="zh">谁说我是去摘梨的？<span class="verso">十月一号，早上六点到。</span></p>
+          <p lang="en">Who said I was coming to pick pears?<span class="verso">I get in at six a.m. on October 1.</span></p>
+        </article>
+        <article class="letter" id="message" hidden>
+          <h3><span lang="zh">阿远的笔记</span><span lang="en">Yuan’s notes</span> <time datetime="2010-09-30">2010.09.30</time></h3>
+          <p lang="zh">二站台，大钟底下。<br>得比阿宁早到十分钟。</p>
+          <p lang="en">Platform Two. Under the clock.<br>Get there ten minutes before Ning.</p>
+        </article>
+        <article class="letter" id="options" hidden>
+          <h3><span lang="zh">小象算的出门时间</span><span lang="en">When to leave</span> <time datetime="2010-10-01">2010.10.01</time></h3>
+          <p lang="zh">05:20，沿河骑到车站。<br>05:05，绕去老院摘梨。</p>
+          <p lang="en">5:20, straight along the river.<br>5:05, with a stop to pick the pear.</p>
+        </article>
+        <article class="letter" id="snapshot" hidden>
+          <h3><span lang="zh">二站台</span><span lang="en">Platform Two</span> <time datetime="2010-10-01T06:00">06:00</time></h3>
+          <p lang="zh">阿宁把相机递给列车员。<br>「劳驾，给我俩照一张。」</p>
+          <p lang="en">Ning hands over her camera.<br>“One of us together, please.”</p>
+        </article>
+        <article class="letter" id="layout" hidden>
+          <h3><span lang="zh">阿宁的相册 Pack</span><span lang="en">Ning’s album Pack</span></h3>
+          <p lang="zh">一张一页，按年份排。<br>把每张照片里的钟对齐。</p>
+          <p lang="en">One per page, oldest first.<br>Line up the clocks.</p>
+        </article>
+        <article class="letter" id="reunion" hidden>
+          <h3><span lang="zh">十张合影</span><span lang="en">Ten photos</span> <time>2010–2026</time></h3>
+          <p lang="zh">起初，中间能站个人。<br>如今，袖口挨着袖口。</p>
+          <p lang="en">Room for one more at first.<br>Now their sleeves touch.</p>
+        </article>
+        <article class="letter" id="shutter" hidden>
+          <h3><span lang="zh">第十一页</span><span lang="en">Page eleven</span> <time datetime="2027-10-01">2027.10.1</time></h3>
+          <p lang="zh">「谁说我是去摘梨的？」<br>阿宁，写于一九九八年。</p>
+          <p lang="en">“Who said I was coming<br>to pick pears?” Ning, 1998.</p>
+        </article>
+      </div>
+      <div class="actions">
+        <button id="back" hidden><svg aria-hidden="true"><use href="#forward"/></svg><span class="sr"><span lang="zh">上一步</span><span lang="en">Back</span></span></button>
+        <div id="request">
+          <button class="primary" data-next><span lang="zh">读第一封</span><span lang="en">First letter</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="read" hidden>
+          <button class="primary" data-next><span lang="zh">读回信</span><span lang="en">Read reply</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="reply" hidden>
+          <button class="primary" data-next><span lang="zh">读第三封</span><span lang="en">Letter 3</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="choose" hidden>
+          <span class="hint"><span lang="zh">这句怎么印？</span><span lang="en">Last line?</span></span>
+          <button data-edit="omit"><span lang="zh">不印</span><span lang="en">Omit it</span></button>
+          <button class="primary" data-edit="keep"><span lang="zh">连划痕一起留</span><span lang="en">As marked</span></button>
+        </div>
+        <div id="repair" hidden>
+          <button class="primary" data-next><span lang="zh">补上背面</span><span lang="en">Restore it</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="done" hidden>
+          <a id="save" download><svg aria-hidden="true"><use href="#download-icon"/></svg><span lang="zh">大字本 PDF</span><span lang="en">Book PDF</span></a>
+          <button class="primary" data-go="station"><svg aria-hidden="true"><use href="#ticket-art"/></svg><span lang="zh">去接站</span><span lang="en">Platform</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="check" hidden>
+          <button class="primary" data-next><span lang="zh">算一算</span><span lang="en">Plan my trip</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="meet" hidden>
+          <span class="hint"><span lang="zh">走哪条路？</span><span lang="en">Route?</span></span>
+          <button data-meet="ride"><span lang="zh">沿河走</span><span lang="en">River</span></button>
+          <button class="primary" data-meet="pear"><span lang="zh">去摘梨</span><span lang="en">Pick the pear</span></button>
+        </div>
+        <div id="arrival" hidden>
+          <button data-file="plan" aria-haspopup="dialog"><span lang="zh">看路线</span><span lang="en">See plan</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="primary" data-go="album"><svg aria-hidden="true"><use href="#photo-art"/></svg><span lang="zh">照合影</span><span lang="en">Take photo</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="collect" hidden>
+          <button class="primary" data-next><span lang="zh">编成相册</span><span lang="en">Make album</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="timer" hidden>
+          <button class="primary" data-next><span lang="zh">定时十秒</span><span lang="en">Set timer</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+        <div id="finish" hidden>
+          <button id="restart"><span lang="zh">从头读</span><span lang="en">Start over</span></button>
+          <button class="primary" data-file="album" aria-haspopup="dialog"><span lang="zh">看第十一页</span><span lang="en">See page 11</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </figure>
+  </main>
+
+  <footer>
+    <div class="downloads">
+      <h2><span lang="zh">下载便携版</span><span lang="en">Portable builds</span></h2>
+      <button id="all" aria-haspopup="dialog"><span lang="zh">使用说明</span><span lang="en">Quick start</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <div class="platforms">
+      <a class="platform" aria-label="Windows Universal ZIP" href="https://github.com/buGGycoder2/tembo/releases/download/v2027.1.1.1/tembo-v2027.1.1.1-win-universal-portable.zip">
+        <svg class="os" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></svg>
+        <span>Windows<small>Universal<span> · ZIP</span></small></span>
+        <svg class="action-icon" aria-hidden="true"><use href="#download-icon"/></svg>
+      </a>
+      <a class="platform" aria-label="macOS Universal ZIP" href="https://github.com/buGGycoder2/tembo/releases/download/v2027.1.1.1/tembo-v2027.1.1.1-macos-universal-portable.zip">
+        <svg class="os" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M13 2c-2 4-3 7-3 11h3c0 4 1 7 2 9M7 8v2m10-2v2M6 15c3 2.5 9 2.5 12 0"/></svg>
+        <span>macOS<small>Universal<span> · ZIP</span></small></span>
+        <svg class="action-icon" aria-hidden="true"><use href="#download-icon"/></svg>
+      </a>
+      <a class="platform" aria-label="Linux x64 TAR.GZ" href="https://github.com/buGGycoder2/tembo/releases/download/v2027.1.1.1/tembo-v2027.1.1.1-linux-x64-portable.tar.gz">
+        <svg class="os" aria-hidden="true"><use href="#terminal"/></svg>
+        <span>Linux<small>x64<span> · TAR.GZ</span></small></span>
+        <svg class="action-icon" aria-hidden="true"><use href="#download-icon"/></svg>
+      </a>
+      <a class="platform" aria-label="Linux ARM64 TAR.GZ" href="https://github.com/buGGycoder2/tembo/releases/download/v2027.1.1.1/tembo-v2027.1.1.1-linux-arm64-portable.tar.gz">
+        <svg class="os" aria-hidden="true"><use href="#terminal"/></svg>
+        <span>Linux<small>ARM64<span> · TAR.GZ</span></small></span>
+        <svg class="action-icon" aria-hidden="true"><use href="#download-icon"/></svg>
+      </a>
+    </div>
+    <p class="access">
+      <a class="version" href="https://github.com/buGGycoder2/tembo/releases/tag/v2027.1.1.1">v2027.1.1.1<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="https://github.com/buGGycoder2/tembo/releases/download/v2027.1.1.1/SHA256SUMS.txt">SHA-256<svg aria-hidden="true"><use href="#download-icon"/></svg></a>
+    </p>
+  </footer>
+
+  <dialog id="builds" aria-labelledby="build-title">
+    <form method="dialog">
+      <h2 id="build-title">Tembo <span class="version">v2027.1.1.1</span></h2>
+      <button class="close"><span aria-hidden="true">×</span><span class="sr"><span lang="zh">关闭</span><span lang="en">Close</span></span></button>
+    </form>
+    <p class="built-in" lang="zh">免安装，网页工作台已内嵌，无需另装运行环境。</p>
+    <p class="built-in" lang="en">The web workbench is built in. No installer or extra runtime needed.</p>
+    <div class="features">
+      <button aria-controls="windows" aria-pressed="true">Windows</button>
+      <button aria-controls="macos" aria-pressed="false">macOS</button>
+      <button aria-controls="linux" aria-pressed="false">Linux</button>
+    </div>
+    <div class="guide" aria-live="polite">
+      <section id="windows">
+        <h3>Universal ZIP · x64 + ARM64</h3>
+        <p lang="zh">解压后双击根目录的 <code>Tembo.exe</code>，自动选择本机架构。工作台在浏览器打开，不弹命令窗口。右下角托盘可打开终端、重启或退出。</p>
+        <p lang="en">Extract and double-click <code>Tembo.exe</code>. It picks your native build and opens a browser, not a console. The tray lets you open a terminal, restart or quit.</p>
+        <code>Tembo.exe tui</code>
+      </section>
+      <section id="macos" aria-hidden="true">
+        <h3>Universal ZIP · Apple Silicon + Intel</h3>
+        <p lang="zh">解压后双击 <code>Tembo.app</code>，从菜单栏管理工作台。如果系统拦截，请先核对下载文件，再在「系统设置 → 隐私与安全性」中确认打开。</p>
+        <p lang="en">Extract and open <code>Tembo.app</code>. Use the menu bar for controls. If blocked, verify the download, then check System Settings → Privacy &amp; Security.</p>
+        <code>./tembo tui</code>
+      </section>
+      <section id="linux" aria-hidden="true">
+        <h3>TAR.GZ · x64 / ARM64</h3>
+        <p lang="zh">运行 <code>uname -m</code>，结果为 <code>x86_64</code> 选 x64，<code>aarch64</code> 选 ARM64。在解压目录运行 <code>./tembo</code> 启动网页工作台。</p>
+        <p lang="en">Run <code>uname -m</code>. Choose x64 for <code>x86_64</code> or ARM64 for <code>aarch64</code>. Extract and run <code>./tembo</code> in the resulting folder to start the web workbench.</p>
+        <code>./tembo tui</code>
+      </section>
+    </div>
+    <p lang="zh">以上命令打开终端工作台。将 <code>tui</code> 换成 <code>both</code> 同开网页和终端，<code>web</code> 只开网页，<code>status</code> 查状态，<code>shutdown</code> 退出。</p>
+    <p lang="en">Replace <code>tui</code> (terminal) with <code>web</code>, <code>both</code>, <code>status</code> or <code>shutdown</code> as needed.</p>
+    <p lang="zh">工作台在 <code>http://localhost:8787</code> 打开。启动时会尝试连接 <code>https://make.tembo.one</code>，连不上就自动在本机运行。请用获准的 Entra ID 账号登录。登录和使用在线模型仍需联网。</p>
+    <p lang="en">Open <code>http://localhost:8787</code>. Tembo tries to reach <code>https://make.tembo.one</code> at startup. If the Hub is unavailable, Tembo runs locally. Signing in with an approved Entra ID account and using online models still require internet access.</p>
+    <p lang="zh">首次运行会在同目录创建 <code>data/</code>、<code>runtime/</code> 和 <code>workspace/</code>。用 <code>appsettings.Local.json</code> 覆盖默认配置。</p>
+    <p lang="en">First launch creates <code>data/</code>, <code>runtime/</code> and <code>workspace/</code> beside the app. Override settings in <code>appsettings.Local.json</code>.</p>
+    <div class="release-links">
+      <a href="https://github.com/buGGycoder2/tembo/releases/tag/v2027.1.1.1"><span lang="zh">发布页</span><span lang="en">Release</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="https://github.com/buGGycoder2/tembo/releases/download/v2027.1.1.1/SHA256SUMS.txt">SHA256SUMS.txt <svg aria-hidden="true"><use href="#download-icon"/></svg></a>
+    </div>
+  </dialog>
+
+  <dialog id="tools" aria-labelledby="tools-title">
+    <form method="dialog">
+      <h2 id="tools-title"><span lang="zh">Tembo 的工具箱</span><span lang="en">Tembo’s tools</span></h2>
+      <button class="close"><span aria-hidden="true">×</span><span class="sr"><span lang="zh">关闭</span><span lang="en">Close</span></span></button>
+    </form>
+    <div class="features">
+      <button aria-controls="pdf" aria-pressed="true">PDF</button>
+      <button aria-controls="search" aria-pressed="false">Web Search</button>
+      <button aria-controls="desktop" aria-pressed="false">Computer Use</button>
+      <button aria-controls="coding" aria-pressed="false">Coding</button>
+      <button aria-controls="imagegen" aria-pressed="false">ImageGen</button>
+    </div>
+    <div class="tool-panels" aria-live="polite">
+      <section id="pdf">
+        <h3 lang="zh">字一个没少，意思却变了。</h3>
+        <h3 lang="en">Every word survived. The meaning didn’t.</h3>
+        <div class="excerpt">
+          <small><span lang="zh">第三页 · 提取文字</span><span lang="en">Page 3 · Extracted text</span></small>
+          <span lang="zh">我去站台接你。</span><span lang="en">I’ll meet you on the platform.</span>
+          <small><span lang="zh">同一页 · 原图局部</span><span lang="en">Same page · Detail</span></small>
+          <img lang="zh" src="./letters/zh-detail.png" alt="我去站台接你。整句被划掉了。">
+          <img lang="en" src="./letters/en-detail.png" alt="I’ll meet you on the platform. The whole sentence is crossed out.">
+        </div>
+        <dl>
+          <dt>grep · fileRead</dt>
+          <dd lang="zh">在整个文件夹的 PDF 里搜「站台」，定位到文件和页码，按页读上下文。没有文字层的扫描页，可以在本机并行做 OCR，识别结果留给下次检索。</dd>
+          <dd lang="en">Search a folder of PDFs for “platform”, find the file and page, then read the surrounding pages. Local OCR can process scans in parallel and cache the text for the next search.</dd>
+          <dt>imageRead</dt>
+          <dd lang="zh">把 PDF 里内嵌的扫描图直接交给视觉模型。看划痕、批注或图表时，可以裁出一角细读，也可以两页并排，一次最多看 16 页。</dd>
+          <dd lang="en">The vision model can see scans embedded in a PDF directly. Crop a single detail, such as a pen stroke, margin note or chart, or pair up to 16 pages in one call.</dd>
+        </dl>
+      </section>
+      <section id="search" aria-hidden="true">
+        <h3 lang="zh">查今天的车次，还是当年的？</h3>
+        <h3 lang="en">Today’s timetable, or 2010’s?</h3>
+        <p lang="zh">一般搜索分三层。不可用或没搜到，才换下一层。</p>
+        <p lang="en">Web search moves down a tier only if one is unavailable or has no hits.</p>
+        <ol class="tiers">
+          <li>
+            <b>Microsoft Web IQ</b>
+            <span lang="zh">取回标题、摘要、原文链接和可用的更新日期。</span>
+            <span lang="en">Get titles, snippets, links and available update dates.</span>
+          </li>
+          <li>
+            <b><span lang="zh">模型内置搜索</span><span lang="en">Model-native search</span> · web_search</b>
+            <span lang="zh">通过 Azure OpenAI 调用内置的 Bing 搜索，从模型回答中提取引文和出处。</span>
+            <span lang="en">Invoke built-in Bing search through Azure OpenAI and extract citations and source URLs from the response.</span>
+          </li>
+          <li>
+            <b><span lang="zh">本机直连多家引擎</span><span lang="en">Direct from your computer</span></b>
+            <span lang="zh">中文通常并查百度和夸克，英文并查 DuckDuckGo 和 Yahoo。Tembo 自行解析网页、按网址去重。不足三条就补查，还能用浏览器查 Google 和 Bing。</span>
+            <span lang="en">Tembo usually pairs Baidu with Quark for Chinese, DuckDuckGo with Yahoo for English. It parses pages and removes duplicate links. Fewer than three hits? It can try more, including Google and Bing in a browser.</span>
+          </li>
+        </ol>
+        <p class="aside" lang="zh">找旧时刻表，可直查 Wayback Machine、Common Crawl 等网页存档。找论文，可直查 arXiv、PubMed 等学术库。</p>
+        <p class="aside" lang="en">For old timetables, target archives like Wayback Machine and Common Crawl. For papers, go straight to arXiv or PubMed.</p>
+      </section>
+      <section id="desktop" aria-hidden="true">
+        <h3 lang="zh">老相册没有接口，只有一个「导出」。</h3>
+        <h3 lang="en">The old album has no API. Just an Export button.</h3>
+        <figure class="magnifier">
+          <svg class="platform-photo" viewBox="0 0 288 160" aria-hidden="true">
+            <use href="#platform-art"/><rect x="25" y="15" width="42" height="42" rx="5" fill="none" stroke="white" stroke-width="3"/>
+          </svg>
+          <svg aria-hidden="true"><use href="#forward"/></svg>
+          <svg class="platform-photo" viewBox="25 15 42 42" aria-hidden="true"><use href="#platform-art" width="288" height="160"/></svg>
+          <figcaption><span lang="zh">截取窗口，放大站牌，核对是几站台。</span><span lang="en">Capture the window and zoom in to check the platform number.</span></figcaption>
+        </figure>
+        <dl>
+          <dt>Playwright · <span lang="zh">浏览器</span><span lang="en">Browser</span></dt>
+          <dd lang="zh">用 Python 或 Node.js 操作网页，逐张打开照片，点「原图」，等下载完成再翻页。网页改版后，脚本可以把失败截图交回模型，供它修改操作步骤。</dd>
+          <dd lang="en">Drive the browser with Python or Node.js. Open each original, wait for its download, then turn the page. If the site changes, a script can return a failure screenshot so the model can revise its steps.</dd>
+          <dt>computerUse · Windows / Linux</dt>
+          <dd lang="zh">老照片锁在桌面软件里？模型可以看窗口截图，切换窗口、点击、拖动、输入，再截图核对。环境支持时，还能在独立桌面操作。</dd>
+          <dd lang="en">Stuck in a desktop app? The model can inspect screenshots, switch windows, click, drag, type and check the result in another screenshot. A separate desktop is available where supported.</dd>
+        </dl>
+      </section>
+      <section id="coding" aria-hidden="true">
+        <h3 lang="zh">缺一个工具，就写一个。</h3>
+        <h3 lang="en">Missing a tool? Write one.</h3>
+        <div class="contact-sheet">
+          <svg class="platform-photo" viewBox="0 0 288 160" aria-hidden="true"><use href="#platform-art"/></svg>
+          <svg class="platform-photo" viewBox="0 0 288 160" aria-hidden="true"><use href="#platform-art"/></svg>
+          <svg class="platform-photo" viewBox="0 0 288 160" aria-hidden="true"><use href="#platform-art"/></svg>
+        </div>
+        <button id="align" aria-pressed="false"><span lang="zh">对齐三只钟</span><span lang="en">Align the clocks</span></button>
+        <dl>
+          <dt><span lang="zh">现场写脚本</span><span lang="en">Code on demand</span> · Python / Node.js / PowerShell</dt>
+          <dd lang="zh">阿宁想让人动，钟不动。给出各张照片上钟心的位置和半径，Tembo 能当场写脚本，算出缩放比例和偏移量，一次裁好整本相册。</dd>
+          <dd lang="en">Ning wants the people to move, not the clock. Given each clock’s centre and radius, Tembo can write and run a script to scale, shift and crop a whole folder of photos.</dd>
+          <dt>Skill · <span lang="zh">随用随载</span><span lang="en">Load on demand</span></dt>
+          <dd lang="zh">专用脚本可以跟着 Skill 一起装。用到这项技能时，脚本才会出现在模型的工具里。</dd>
+          <dd lang="en">Bundle scripts with a Skill. Its tools become available to the model only when that Skill loads.</dd>
+          <dt>Script Tools · <span lang="zh">下次直接用</span><span lang="en">Use it again</span></dt>
+          <dd lang="zh">也可以把脚本做成独立工具。定义输入、输出和运行环境，经过静态检查和样例试跑，再固定下来。明年添一张，不必重写。</dd>
+          <dd lang="en">Or make it a standalone tool. Define the inputs, outputs and runtime. Tembo checks the code and runs a sample in a separate process. Pin it for next year’s photo.</dd>
+        </dl>
+      </section>
+      <section id="imagegen" aria-hidden="true">
+        <figure class="image-example">
+          <figcaption>
+            <h3><span lang="zh">文生图</span><span lang="en">Text to image</span></h3>
+            <p lang="zh">给四封信画个封面。<br>信上压着一枝梨花。</p>
+            <p lang="en">Draw a cover for our four letters. A sprig of pear blossom on an envelope.</p>
+            <fieldset class="image-options">
+              <legend class="sr"><span lang="zh">封面底色</span><span lang="en">Cover colour</span></legend>
+              <label><input type="radio" name="cover" value="blue" checked><span lang="zh">深蓝底</span><span lang="en">Navy</span></label>
+              <label><input type="radio" name="cover" value="red"><span lang="zh">朱红底</span><span lang="en">Red</span></label>
+            </fieldset>
+          </figcaption>
+          <svg class="letter-cover" viewBox="0 0 116 174" aria-hidden="true">
+            <path d="M6 0v174" stroke="#0003" stroke-width="3"/>
+            <path d="M9 0v174" stroke="#fff2"/>
+            <path d="M16 8h92v158H16z" stroke="#edd39e" stroke-width=".8"/>
+            <g fill="#fff0ca" text-anchor="middle">
+              <text lang="zh" x="62" y="42" font-size="17" letter-spacing="2">问问梨树</text>
+              <text lang="en" x="62" y="41" font-size="11">Ask the Pear Tree</text>
+              <text x="62" y="152" font-size="10" letter-spacing="2">1998</text>
+            </g>
+            <use href="#mail-art" x="29" y="83" width="69" height="52" color="#bb4935" transform="rotate(-9 62 109)"/>
+            <path d="M23 112Q52 101 83 60M54 91 48 66M65 80 90 79" stroke="#ca995f" stroke-width="2.4"/>
+            <path fill="#88ae81" d="M47 96q-18 1-20-16 15 2 20 16m7-9Q54 61 67 58q2 16-13 29m16-7q18 0 21 14-15-2-21-14"/>
+            <use href="#pear-blossom" x="34" y="58" width="24" height="24"/>
+            <use href="#pear-blossom" x="69" y="48" width="23" height="23"/>
+            <use href="#pear-blossom" x="80" y="69" width="21" height="21"/>
+            <use href="#pear-blossom" x="47" y="71" width="30" height="30"/>
+          </svg>
+        </figure>
+        <figure class="image-example">
+          <figcaption>
+            <h3><span lang="zh">原图编辑</span><span lang="en">Edit a photo</span></h3>
+            <p lang="zh">修掉这道折痕。<br>别动我俩的白头发。</p>
+            <p lang="en">Take out the crease.<br>Leave our grey hair alone.</p>
+            <fieldset class="image-options">
+              <legend class="sr"><span lang="zh">对照站台合影</span><span lang="en">Compare portraits</span></legend>
+              <label><input type="radio" name="portrait" value="before" checked><span lang="zh">原图</span><span lang="en">Before</span></label>
+              <label><input type="radio" name="portrait" value="after"><span lang="zh">修后</span><span lang="en">After</span></label>
+            </fieldset>
+          </figcaption>
+          <div class="keepsake" aria-hidden="true">
+            <svg class="platform-photo" viewBox="0 0 288 160">
+              <use href="#platform-art"/>
+              <g class="crease">
+                <defs><path id="fold" d="m211 0-21 26-8 13-4 2-23 28-8 8-1 5-31 33-7 10-5 3-28 32"/></defs>
+                <use href="#fold" stroke="#542e24" opacity=".45" stroke-width="6"/>
+                <use href="#fold" stroke="#fff8de" stroke-width="3" transform="translate(-2)"/>
+              </g>
+            </svg>
+          </div>
+        </figure>
+        <p class="aside" lang="zh">接入图像模型后，可选画幅和画质。Tembo 把成图存进工作区。你可以接着改这张图，也可以在对话里另附照片。</p>
+        <p class="aside" lang="en">Connect an image model, choose the size and quality, and Tembo saves the result in your workspace. To edit, attach a photo or use an image from an earlier turn.</p>
+        <p class="image-note" lang="zh">修图一次可用 1 至 16 张 PNG、JPEG 或 WebP 图片，每张不超过 20&nbsp;MiB。以上为交互示意。</p>
+        <p class="image-note" lang="en">Edit with up to 16 PNG, JPEG or WebP images, 20&nbsp;MiB each. These examples are illustrations.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="evidence" aria-labelledby="evidence-title">
+    <form method="dialog">
+      <h2 id="evidence-title"><span lang="zh">小象怎么做</span><span lang="en">How Tembo works</span></h2>
+      <button class="close"><span aria-hidden="true">×</span><span class="sr"><span lang="zh">关闭</span><span lang="en">Close</span></span></button>
+    </form>
+    <ol lang="zh" data-story="letters">
+      <li><b>分头读</b>两个助手各读一份 PDF，按落款把两人的信穿插排好。模型直接看扫描图，认出末句上有一道横线。</li>
+      <li><b>等人定</b>字认得清，阿远的心思却不能猜。留不留这句话，等你决定。</li>
+      <li><b>对原件</b>另一个助手把正反两面并排核对。背面的到站时间漏了，书稿退回去补。改完再核，原信不动。</li>
+    </ol>
+    <ol lang="en" data-story="letters">
+      <li><b>Read</b>Two agents each take a PDF. They interleave the letters by date. The model sees the stroke across the last line in the scan.</li>
+      <li><b>Ask</b>The words are clear. Yuan’s intentions aren’t. You decide what to print.</li>
+      <li><b>Review</b>A separate agent checks front and back side by side. It returns the draft for the missing arrival time, then checks the fix. The originals stay intact.</li>
+    </ol>
+    <ol lang="zh" data-story="station" hidden>
+      <li><b>读车票</b>阿宁的车票上写着十月一日早上六点到南站。阿远想提前十分钟到二站台。</li>
+      <li><b>查旧档</b>要核实当年的班次，可以按站名和年份找网页存档。这里的首班车时间取自阿远的笔记，不拿今天的时刻表倒推。</li>
+      <li><b>算两遍</b>首班公交赶不上。骑车要半小时，去老院再加一刻钟。你选好走法，小象就把出发和到站时间列在一起。</li>
+    </ol>
+    <ol lang="en" data-story="station" hidden>
+      <li><b>Read</b>Ning’s ticket says South Station, October 1 at six. Yuan wants to be on Platform Two ten minutes early.</li>
+      <li><b>Look up</b>Web archives can help check old timetables by station and year. The bus time here comes from Yuan’s notes, not today’s schedule.</li>
+      <li><b>Plan</b>The bus is too late. The ride takes half an hour, plus fifteen minutes for the detour. Pick a route to see both times together.</li>
+    </ol>
+    <ol lang="zh" data-story="album" hidden>
+      <li><b>取照片</b>老相册在网页上，可以让 Playwright 逐张打开，下载原图。只有桌面软件能导出的，也可以让小象操作窗口。</li>
+      <li><b>写工具</b>阿宁想让每张照片里的钟重叠。给出钟心和半径，小象写个脚本，把照片缩放、平移到同一位置。</li>
+      <li><b>添一页</b>阿宁把版式定在自己的相册 Pack 里。安装并授权后，新照片进来，Tembo 调用工具，按同样的版式添一页。</li>
+    </ol>
+    <ol lang="en" data-story="album" hidden>
+      <li><b>Collect</b>Playwright can open each photo online and download the original. If an old desktop app holds the only copy, Tembo can operate its export window.</li>
+      <li><b>Code</b>Ning wants every clock to line up. Given the centre and radius, a script scales and shifts each photo to fit.</li>
+      <li><b>Bind</b>Ning sets the layout in her own album Pack. Once installed and authorised, it can trigger the same tools to add a page for each new photo.</li>
+    </ol>
+    <div class="features">
+      <button aria-controls="handoff" aria-pressed="true"><svg aria-hidden="true"><use href="#branch"/></svg><span lang="zh">任务接力</span><span lang="en">Handoff</span></button>
+      <button aria-controls="review" aria-pressed="false"><svg aria-hidden="true"><use href="#inspect"/></svg><span lang="zh">独立复核</span><span lang="en">Review</span></button>
+      <button aria-controls="packs" aria-pressed="false"><svg aria-hidden="true"><use href="#pack"/></svg><span lang="zh">自建 Pack</span><span lang="en">Packs</span></button>
+    </div>
+    <div class="detail" aria-live="polite">
+      <p id="handoff">
+        <span lang="zh">关掉网页，任务留在这台电脑上。再打开工作台，换个对话也能接着上次的进度。</span>
+        <span lang="en">Close the tab and the task stays on your computer. Come back and pick it up, even in a new chat.</span>
+      </p>
+      <p id="review" aria-hidden="true">
+        <span lang="zh">初稿交给另一位助手，对着原件读。漏了一行，退回去补，补完再核一遍。</span>
+        <span lang="en">A second agent can check the originals, send a draft back for edits and review the changes.</span>
+      </p>
+      <p id="packs" aria-hidden="true">
+        <span lang="zh">做一个有自己界面和工具的 Pack。安装并授权后，可以定时运行，也可以响应事件。</span>
+        <span lang="en">Build a Pack with your own tools and interface. Once installed and authorised, it can run on a schedule or respond to an event.</span>
+      </p>
+    </div>
+    <p lang="zh">阿远和阿宁的故事为虚构。相册是自建 Pack 的示例。</p>
+    <p lang="en">Yuan and Ning’s story is fictional. The album illustrates a custom Pack.</p>
+  </dialog>
+
+  <div hidden>
+    <article class="letter" id="ticket">
+      <h3><span lang="zh">南站</span><span lang="en">South Station</span> <time datetime="2010-10-01">2010.10.01</time></h3>
+      <p lang="zh">06:00 到站。靠窗。<br>票背面写着：大钟底下。</p>
+      <p lang="en">Arrival 06:00. Window seat.<br>On the back: Under the clock.</p>
+    </article>
+    <article class="letter" id="routes">
+      <h3><span lang="zh">到二站台</span><span lang="en">To Platform Two</span> <time datetime="2010-09-30">2010.09.30</time></h3>
+      <p lang="zh">首班公交到南站已经 06:08。沿河骑车，到钟下半小时。<br>老院的树上还剩一个梨。绕去摘，多一刻钟。</p>
+      <p lang="en">The first bus gets in at 6:08. Half an hour to the clock by bike along the river.<br>One pear left on the tree at the old house. Allow fifteen minutes to pick it.</p>
+    </article>
+    <article class="letter" id="plan">
+      <h3><span lang="zh">都能早到十分钟</span><span lang="en">Ten minutes early either way</span></h3>
+      <p lang="zh">05:20 沿河骑车，半小时。<br>05:05 绕去老院，四十五分钟。<br>都是 05:50 到钟下。阿宁六点到。</p>
+      <p lang="en">5:20 along the river, thirty minutes.<br>5:05 via the old house, forty-five minutes.<br>Both reach the clock at 5:50. Ning arrives at six.</p>
+    </article>
+    <article class="letter" id="ride-plan">
+      <h3><span lang="zh">沿河去南站</span><span lang="en">Along the river</span> <time>06:00</time></h3>
+      <p lang="zh">阿远 05:20 出门，沿河骑车，05:50 到二站台。<br>阿宁 06:00 下车，在大钟底下见。</p>
+      <p lang="en">Yuan cycles along the river at 5:20 and reaches Platform Two at 5:50.<br>Ning gets in at six. Meet under the clock.</p>
+    </article>
+    <article class="letter" id="pear-plan">
+      <h3><span lang="zh">绕过老院去南站</span><span lang="en">Via the old house</span> <time>06:00</time></h3>
+      <p lang="zh">阿远 05:05 骑车出门，绕去老院摘下最后一个梨，05:50 到二站台。<br>阿宁 06:00 下车，在大钟底下见。</p>
+      <p lang="en">Yuan leaves by bike at 5:05, stops to pick the last pear and reaches Platform Two at 5:50.<br>Ning gets in at six. Meet under the clock.</p>
+    </article>
+    <article class="letter" id="rule">
+      <h3><span lang="zh">相册 Pack · 二站台</span><span lang="en">Album Pack · Platform Two</span></h3>
+      <p lang="zh">每张合影占一页，按年份排。<br>大钟一样大，钟心对齐。下面印上照片背面的字。</p>
+      <p lang="en">One photo to a page, in date order.<br>Match the size and centre of each clock. Print the note from the back beneath it.</p>
+    </article>
+    <article class="letter" id="album">
+      <h3><span lang="zh">二站台，早上六点</span><span lang="en">Platform Two, 6 a.m.</span> <time></time></h3>
+      <svg class="platform-photo" viewBox="0 0 288 160" aria-hidden="true"><use href="#platform-art"/></svg>
+      <div class="inscription">
+        <span data-year="2010"><span lang="zh">列车员说，中间还能站个人。</span><span lang="en">“Room for one more,” said the conductor.</span></span>
+        <span data-year="2011"><span lang="zh">今年，箱子搁在了脚边。</span><span lang="en">This time the suitcase went at our feet.</span></span>
+        <span data-year="2013"><span lang="zh">风把你的围巾吹到我这边来。</span><span lang="en">The wind blew your scarf my way.</span></span>
+        <span data-year="2014"><span lang="zh">你替我翻好衣领，忘了翻自己的。</span><span lang="en">You fixed my collar and forgot yours.</span></span>
+        <span data-year="2016"><span lang="zh">换了新钟。旧钟慢两分钟。</span><span lang="en">A new clock. The old one ran two minutes slow.</span></span>
+        <span data-year="2018"><span lang="zh">你还留着那四封信。</span><span lang="en">You still have all four letters.</span></span>
+        <span data-year="2019"><span lang="zh">那年春天的梨花，还夹在第三封里。</span><span lang="en">That spring’s pear blossom is still pressed in the third.</span></span>
+        <span data-year="2023"><span lang="zh">这回，是我先到的。</span><span lang="en">This time I got here first.</span></span>
+        <span data-year="2025"><span lang="zh">你鬓角也白了。正好，一人一边。</span><span lang="en">A little silver now, on both sides.</span></span>
+        <span data-year="2026"><span lang="zh">洗出来才看见，袖口挨着袖口。</span><span lang="en">Only in the print did I see our sleeves touch.</span></span>
+        <span data-year="2027"><span lang="zh">谁说我是来照相的？</span><span lang="en">Who said I came for the photo?</span></span>
+      </div>
+    </article>
+  </div>
+
+  <dialog id="preview" aria-labelledby="paper-title">
+    <form method="dialog">
+      <h2 id="paper-title"></h2>
+      <button class="close"><span aria-hidden="true">×</span><span class="sr"><span lang="zh">关闭</span><span lang="en">Close</span></span></button>
+    </form>
+    <div class="paper" aria-live="polite"></div>
+    <div class="pager">
+      <button id="previous"><svg aria-hidden="true"><use href="#forward"/></svg><span lang="zh">上一页</span><span lang="en">Previous</span></button>
+      <span class="folio"></span>
+      <button id="next"><span lang="zh">下一页</span><span lang="en">Next</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>
